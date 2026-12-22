@@ -1,0 +1,1298 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Lò Sưởi Giáng Sinh • Chấm LED Ma Thuật</title>
+  <meta name="description" content="Cảnh lò sưởi & cây thông Giáng Sinh vẽ từ hàng nghìn chấm LED màu phát sáng, dựng dần bởi quả cầu ánh sáng." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #000000;
+      --ink: #8e9bb0;
+      --gold: #ffd45c;
+      --red: #d83030;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: #f5efe6;
+      font-family: 'Be Vietnam Pro', system-ui, sans-serif;
+      overflow: hidden;
+      color-scheme: dark;
+      user-select: none;
+    }
+    canvas#c {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    .hint {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: calc(62px + env(safe-area-inset-bottom, 0px));
+      margin: 0;
+      text-align: center;
+      font-size: 12px;
+      letter-spacing: 0.4px;
+      color: rgba(255, 224, 178, 0.65);
+      pointer-events: none;
+      text-shadow: 0 1px 8px rgba(0, 0, 0, 0.9);
+      transition: opacity 0.4s ease;
+    }
+    .dock {
+      position: fixed;
+      left: 50%;
+      bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(20, 12, 12, 0.62);
+      border: 1px solid rgba(255, 212, 92, 0.24);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.65);
+      z-index: 20;
+      max-width: calc(100vw - 16px);
+      overflow-x: auto;
+    }
+    .dock::-webkit-scrollbar { display: none; }
+    .btn {
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.06);
+      color: #fff3dc;
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.2s, border-color 0.2s, transform 0.15s;
+    }
+    .btn:hover {
+      background: rgba(255, 212, 92, 0.18);
+      border-color: rgba(255, 212, 92, 0.55);
+      transform: translateY(-1px);
+    }
+    .btn.active {
+      background: rgba(216, 48, 48, 0.45);
+      border-color: rgba(255, 212, 92, 0.72);
+      color: #ffe8a3;
+    }
+    .btn.primary {
+      background: linear-gradient(135deg, #c92a2a, #9e1b1b);
+      border-color: rgba(255, 212, 92, 0.55);
+    }
+    .badge {
+      position: fixed;
+      top: calc(12px + env(safe-area-inset-top, 0px));
+      left: 14px;
+      font-size: 11px;
+      color: rgba(255, 226, 150, 0.78);
+      background: rgba(18, 10, 10, 0.55);
+      border: 1px solid rgba(255, 212, 92, 0.22);
+      padding: 4px 10px;
+      border-radius: 999px;
+      backdrop-filter: blur(8px);
+      pointer-events: none;
+      z-index: 15;
+    }
+    /* Custom Modal */
+    .modal {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(6px);
+      padding: 16px;
+    }
+    .modal.hidden { display: none; }
+    .modal-card {
+      width: min(380px, 100%);
+      background: rgba(24, 14, 14, 0.94);
+      border: 1px solid rgba(255, 212, 92, 0.35);
+      border-radius: 18px;
+      padding: 20px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.8);
+      user-select: text;
+    }
+    .modal-card h3 {
+      margin: 0 0 12px;
+      font-size: 15px;
+      color: var(--gold);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .close-x {
+      background: none;
+      border: none;
+      color: #fff;
+      font-size: 16px;
+      cursor: pointer;
+    }
+    .modal-card label {
+      display: block;
+      font-size: 11.5px;
+      color: #ffd996;
+      margin: 10px 0 4px;
+    }
+    .modal-card input[type="text"],
+    .modal-card select {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(0, 0, 0, 0.55);
+      color: #fff;
+      font-family: inherit;
+      font-size: 13px;
+      outline: none;
+    }
+    .modal-card input[type="text"]:focus { border-color: var(--gold); }
+    .modal-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 14px;
+    }
+    .modal-actions .btn { flex: 1; padding: 9px; font-size: 12.5px; }
+    .toast {
+      position: fixed;
+      top: 14px;
+      right: 14px;
+      z-index: 60;
+      background: rgba(32, 16, 16, 0.9);
+      border: 1px solid rgba(255, 212, 92, 0.45);
+      color: #ffe8a3;
+      padding: 8px 14px;
+      border-radius: 12px;
+      font-size: 12px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
+    }
+    .toast.hidden { display: none; }
+    body.clean-mode .dock,
+    body.clean-mode .hint,
+    body.clean-mode .badge { opacity: 0; pointer-events: none; }
+    .restore-ui {
+      position: fixed;
+      top: 12px;
+      right: 12px;
+      z-index: 25;
+      display: none;
+    }
+    body.clean-mode .restore-ui { display: inline-flex; }
+    @media (max-width: 600px) {
+      .badge { font-size: 10px; }
+      .btn { font-size: 11px; padding: 6px 9px; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="c" aria-label="Cảnh lò sưởi Giáng sinh làm từ các chấm màu, được dựng dần bởi một quả cầu sáng"></canvas>
+  <div class="badge" id="server-badge">☕ Java LED Fireplace • :8081</div>
+  <p class="hint" id="hint">Chạm vào màn hình để chạy lại hoạt ảnh ✨</p>
+
+  <nav class="dock" aria-label="Điều khiển">
+    <button class="btn primary" id="btn-replay">↻ Chạy lại</button>
+    <button class="btn" id="btn-text">✏️ Sửa chữ</button>
+    <button class="btn" id="btn-density">◉ Chấm: Vừa</button>
+    <button class="btn" id="btn-audio">🔥 Nhạc &amp; Lửa</button>
+    <button class="btn" id="btn-share">🔗 Chia sẻ</button>
+    <button class="btn" id="btn-photo">📸 Ảnh</button>
+    <button class="btn" id="btn-clean">👁 Ẩn UI</button>
+  </nav>
+  <button class="btn restore-ui" id="btn-restore">👁 Hiện UI</button>
+
+  <div class="modal hidden" id="edit-modal">
+    <div class="modal-card">
+      <h3>
+        <span>✏️ Tùy chỉnh Lời Chúc &amp; Chế Độ</span>
+        <button class="close-x" id="btn-close-modal">✕</button>
+      </h3>
+      <label for="inp-title">Dòng chữ vàng phát sáng phía trên</label>
+      <input type="text" id="inp-title" maxlength="28" value="Merry Christmas" placeholder="Ví dụ: Merry Christmas" />
+      <label for="inp-sub">Tên người nhận / Dòng phụ nhỏ (tùy chọn)</label>
+      <input type="text" id="inp-sub" maxlength="36" value="" placeholder="Ví dụ: Gửi tặng Gia Đình Yêu Thương" />
+      <label for="sel-speed">Tốc độ dựng cảnh</label>
+      <select id="sel-speed">
+        <option value="0.7">Chậm rãi, lãng mạn (0.7x)</option>
+        <option value="1" selected>Chuẩn mượt mà (1.0x)</option>
+        <option value="1.6">Nhanh hơn (1.6x)</option>
+        <option value="0">Hiện ngay lập tức</option>
+      </select>
+      <div class="modal-actions">
+        <button class="btn primary" id="btn-apply">✨ Áp dụng &amp; Chạy lại</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast hidden" id="toast"></div>
+
+  <script>
+    (() => {
+      const cv = document.getElementById('c');
+      const ctx = cv.getContext('2d');
+      let W = 0, H = 0, DPR = 1;
+
+      // ===== CẤU HÌNH KÍCH THƯỚC CẢNH GỐC =====
+      // BW = bề rộng cảnh gốc, LH = chiều cao cảnh gốc
+      const BW = 860, LH = 780;
+      const DENSITIES = [
+        { label: 'Lớn', gw: 112 },
+        { label: 'Vừa', gw: 144 },
+        { label: 'Nét', gw: 176 }
+      ];
+      let densityIdx = 1;
+      let GW = DENSITIES[densityIdx].gw;
+      let GH = 131;
+      let CELL = BW / GW;
+      let LW = BW, EX = 0;
+
+      // Offscreen source scene canvas sampled into LED dots
+      const sc = document.createElement('canvas');
+      const s = sc.getContext('2d', { willReadFrequently: true });
+      sc.width = BW;
+      sc.height = LH;
+
+      // Low-res dot sampler canvas
+      const smp = document.createElement('canvas');
+      const smpx = smp.getContext('2d', { willReadFrequently: true });
+
+      // State from URL query params so shared links preserve custom message!
+      const qp = new URLSearchParams(window.location.search);
+      let bannerText = (qp.get('msg') || 'Merry Christmas').slice(0, 28);
+      let subText = (qp.get('to') || '').slice(0, 36);
+      let speedMul = Math.max(0, Math.min(3, parseFloat(qp.get('speed') || '1') || 1));
+
+      if (qp.get('density') === '0') densityIdx = 0;
+      if (qp.get('density') === '2') densityIdx = 2;
+      GW = DENSITIES[densityIdx].gw;
+      CELL = BW / GW;
+      GH = Math.ceil(LH / CELL);
+
+      // Update inputs to match URL
+      document.getElementById('inp-title').value = bannerText;
+      document.getElementById('inp-sub').value = subText;
+      document.getElementById('btn-density').textContent = '◉ Chấm: ' + DENSITIES[densityIdx].label;
+
+      // ===== CÂY THÔNG (dễ chỉnh vị trí / kích thước tại đây) =====
+      const TREE = { cx: 652, baseY: 642, topY: 172, maxW: 214, tiers: 9 };
+
+      // Precompute deterministic ornaments, lights, snow, and embers
+      const ORN = [];
+      const LGT = [];
+      const SPARKS = [];
+      const WIN_SNOW = [];
+      const EMBERS = [];
+      const GIFT_DEFS = [
+        [548, 646, 56, 44, '#c82a2a', '#ffd24a'],
+        [608, 654, 52, 40, '#e0a020', '#c82a2a'],
+        [664, 650, 50, 44, '#2a50c8', '#ffe270'],
+        [718, 648, 52, 42, '#2d9a4a', '#ff5a5a'],
+        [584, 618, 38, 32, '#9a3cc8', '#ffd24a'],
+        [692, 620, 42, 34, '#e05828', '#fff1b8']
+      ];
+
+      function seeded(seed) {
+        let x = seed % 2147483647;
+        if (x <= 0) x += 2147483646;
+        return () => (x = (x * 16807) % 2147483647) / 2147483647;
+      }
+
+      const rng = seeded(20261225);
+      // Precompute tree branch scallops & ornaments
+      const ORN_PAL = [
+        ['#e63946', '#ff9ea6'],
+        ['#ffd166', '#fff5cc'],
+        ['#4dabf7', '#cce8ff'],
+        ['#f06595', '#ffcce0'],
+        ['#ff922b', '#ffe0bd'],
+        ['#b197fc', '#ebe2ff']
+      ];
+      const LGT_PAL = ['#ffe066', '#ff5c5c', '#5ce1ff', '#69ff97', '#ff9ef5', '#fff8d6'];
+
+      for (let i = 0; i < 28; i++) {
+        const u = 0.14 + (i / 28) * 0.78;
+        const y = TREE.topY + u * (TREE.baseY - TREE.topY - 26);
+        const halfW = (TREE.maxW * 0.46) * u;
+        const x = TREE.cx + (rng() * 2 - 1) * halfW * 0.82;
+        const r = 6.5 + rng() * 3.5;
+        const pal = ORN_PAL[i % ORN_PAL.length];
+        ORN.push({ x, y, r, c: pal[0], h: pal[1], appear: 8.2 + u * 1.45 });
+      }
+      for (let i = 0; i < 52; i++) {
+        const u = 0.08 + (i / 52) * 0.88;
+        const y = TREE.topY + u * (TREE.baseY - TREE.topY - 12);
+        const halfW = (TREE.maxW * 0.48) * u;
+        const x = TREE.cx + (rng() * 2 - 1) * halfW * 0.9;
+        LGT.push({
+          x, y,
+          c: LGT_PAL[i % LGT_PAL.length],
+          ph: rng() * Math.PI * 2,
+          appear: 8.4 + u * 1.4
+        });
+      }
+      for (let i = 0; i < 36; i++) {
+        WIN_SNOW.push({
+          x: rng() * 116,
+          y: rng() * 204,
+          sp: 18 + rng() * 24,
+          ph: rng() * 6.28
+        });
+      }
+      for (let i = 0; i < 24; i++) {
+        EMBERS.push({
+          x: (rng() - 0.5) * 90,
+          ph: rng(),
+          sp: 0.35 + rng() * 0.55,
+          sw: 6 + rng() * 12
+        });
+      }
+
+      // Utility easing & progress
+      const clamp01 = v => Math.max(0, Math.min(1, v));
+      const prog = (t, a, b) => clamp01((t - a) / (b - a));
+      const ease = p => (p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2);
+
+      // ===== HOẠT ẢNH QUẢ CẦU SÁNG DỰNG TỪNG PHẦN (TIMELINE 0 -> 13s) =====
+      const WAYPOINTS = [
+        [0.0, 40, 210],
+        [0.5, 165, 132],     // Window rod
+        [1.9, 165, 360],     // Window bottom
+        [2.7, 430, 560],     // Diagonal swoop down! (just like screenshot 1)
+        [3.7, 140, 680],     // Floor left
+        [4.5, 740, 680],     // Floor right
+        [5.2, 430, 685],     // Rug center
+        [6.1, 430, 530],     // Fireplace hearth & fire
+        [7.0, 430, 355],     // Mantel & stockings
+        [7.8, 430, 250],     // Wreath & candles
+        [8.4, 652, 620],     // Tree base
+        [9.6, 652, 220],     // Tree spiral up
+        [10.3, 652, 172],    // Tree Star topper!
+        [10.8, 120, 92],     // Start writing "Merry Christmas"
+        [12.6, 745, 92]      // Finish banner
+      ];
+
+      function orbPos(t) {
+        if (t <= 0) return [WAYPOINTS[0][1], WAYPOINTS[0][2]];
+        if (t >= WAYPOINTS[WAYPOINTS.length - 1][0]) return null;
+        for (let i = 0; i < WAYPOINTS.length - 1; i++) {
+          const [t0, x0, y0] = WAYPOINTS[i];
+          const [t1, x1, y1] = WAYPOINTS[i + 1];
+          if (t >= t0 && t <= t1) {
+            const p = ease(prog(t, t0, t1));
+            // Subtle swirl while climbing tree
+            let dx = 0;
+            if (t0 >= 8.3 && t1 <= 9.7) dx = Math.sin(p * Math.PI * 5) * (95 * (1 - p * 0.72));
+            return [x0 + (x1 - x0) * p + dx, y0 + (y1 - y0) * p];
+          }
+        }
+        return null;
+      }
+
+      function emitGlow(x, y, r, color) {
+        const g = s.createRadialGradient(x, y, 0, x, y, r);
+        g.addColorStop(0, color);
+        g.addColorStop(1, 'rgba(0,0,0,0)');
+        s.fillStyle = g;
+        s.fillRect(x - r, y - r, r * 2, r * 2);
+      }
+
+      // ===== VẼ TOÀN BỘ CẢNH GỐC LÊN CANVAS ẨN `s` =====
+      function drawSourceScene(t) {
+        s.clearRect(0, 0, BW, LH);
+        // Very dark crimson-black base room wallpaper
+        const bgGrad = s.createLinearGradient(0, 0, 0, 620);
+        bgGrad.addColorStop(0, '#0a0202');
+        bgGrad.addColorStop(0.55, '#1d0506');
+        bgGrad.addColorStop(1, '#120303');
+        s.fillStyle = bgGrad;
+        s.fillRect(0, 0, BW, LH);
+
+        // Subtle vertical striped Victorian wallpaper
+        const wallReveal = prog(t, 0.0, 2.2);
+        if (wallReveal > 0) {
+          s.save();
+          s.globalAlpha = 0.35 * wallReveal;
+          for (let x = 0; x < BW; x += 28) {
+            s.fillStyle = '#3a0808';
+            s.fillRect(x, 0, 12, 628);
+          }
+          s.restore();
+        }
+
+        // Warm hearth ambient glow cast onto the wall
+        const fireP = prog(t, 5.7, 6.9);
+        if (fireP > 0) {
+          const fl = 0.88 + 0.12 * Math.sin(t * 9.3) * Math.cos(t * 5.7);
+          emitGlow(430, 520, 320 * fireP, `rgba(255,140,45,${0.26 * fl * fireP})`);
+        }
+
+        drawFloorAndRug(t);
+        drawWindow(t);
+        drawFireplace(t);
+        drawStockings(t);
+        drawWreathAndCandles(t);
+        drawTree(t);
+        drawGifts(t);
+        drawStarTopper(t);
+        drawBannerText(t);
+
+        // Moving golden light orb & comet trail while building
+        const orb = orbPos(t);
+        if (orb && t < 12.9) {
+          drawCometTrail(t);
+          emitGlow(orb[0], orb[1], 74, 'rgba(255,215,120,0.88)');
+          emitGlow(orb[0], orb[1], 28, 'rgba(255,255,235,1)');
+        }
+      }
+
+      function drawCometTrail(t) {
+        const steps = 22;
+        for (let i = 1; i <= steps; i++) {
+          const pt = orbPos(t - i * 0.028);
+          if (!pt) continue;
+          const a = (1 - i / steps) * 0.55;
+          const r = (1 - i / steps) * 18 + 3;
+          emitGlow(pt[0], pt[1], r, `rgba(255,220,145,${a})`);
+        }
+      }
+
+      function drawWindow(t) {
+        const p = prog(t, 0.45, 2.0);
+        if (!p) return;
+        const e = ease(p);
+        const wx = 104, wy = 132, ww = 122, wh = 224;
+
+        s.save();
+        s.globalAlpha = Math.min(1, p * 1.4);
+
+        // Outer frame
+        s.fillStyle = '#5c2d18';
+        s.fillRect(wx - 8, wy + 2, ww + 16, wh * e);
+
+        // Dark starry winter night sky inside glass
+        const glassH = Math.max(0, (wh - 12) * e);
+        if (glassH > 4) {
+          s.save();
+          s.beginPath();
+          s.rect(wx + 2, wy + 8, ww - 4, glassH);
+          s.clip();
+
+          const sky = s.createLinearGradient(wx, wy, wx, wy + wh);
+          sky.addColorStop(0, '#040a1e');
+          sky.addColorStop(0.65, '#0b1e48');
+          sky.addColorStop(1, '#1e3564');
+          s.fillStyle = sky;
+          s.fillRect(wx, wy, ww, wh);
+
+          // Glowing crescent moon
+          if (t > 0.9) {
+            const mp = ease(prog(t, 0.9, 1.5));
+            s.save();
+            s.globalAlpha *= mp;
+            emitGlow(wx + 86, wy + 52, 26, 'rgba(210,230,255,0.45)');
+            s.fillStyle = '#f8f9fa';
+            s.beginPath();
+            s.arc(wx + 86, wy + 52, 13, 0, Math.PI * 2);
+            s.fill();
+            s.fillStyle = '#071433';
+            s.beginPath();
+            s.arc(wx + 80, wy + 48, 11, 0, Math.PI * 2);
+            s.fill();
+            s.restore();
+          }
+
+          // Twinkling mini stars
+          s.fillStyle = '#eaf4ff';
+          [[26, 28], [52, 66], [34, 98], [72, 112], [96, 86], [42, 42]].forEach(([sx, sy], idx) => {
+            s.globalAlpha = 0.5 + 0.5 * Math.sin(t * 3 + idx * 1.4);
+            s.fillRect(wx + sx, wy + sy, 3, 3);
+          });
+          s.globalAlpha = Math.min(1, p * 1.4);
+
+          // Falling snow inside window
+          s.fillStyle = '#dceeff';
+          WIN_SNOW.forEach(sn => {
+            const sy = (sn.y + t * sn.sp) % 204;
+            const sx = sn.x + Math.sin(t * 1.8 + sn.ph) * 4;
+            s.fillRect(wx + 3 + sx, wy + 10 + sy, 2.5, 2.5);
+          });
+
+          // Snowy window ledge
+          s.fillStyle = '#d4e8ff';
+          s.fillRect(wx + 2, wy + wh - 24, ww - 4, 20);
+
+          // Window crossbars
+          s.fillStyle = '#2d150c';
+          s.fillRect(wx + ww / 2 - 2, wy + 8, 4, wh);
+          s.fillRect(wx, wy + wh * 0.5, ww, 5);
+          s.restore();
+        }
+
+        // Crimson velvet curtains left & right
+        const curH = wh * e + 8;
+        const cGradL = s.createLinearGradient(wx - 22, wy, wx + 28, wy);
+        cGradL.addColorStop(0, '#5a0e0e');
+        cGradL.addColorStop(0.5, '#b82525');
+        cGradL.addColorStop(1, '#701212');
+        s.fillStyle = cGradL;
+        s.fillRect(wx - 20, wy, 36, curH);
+
+        const cGradR = s.createLinearGradient(wx + ww - 18, wy, wx + ww + 22, wy);
+        cGradR.addColorStop(0, '#701212');
+        cGradR.addColorStop(0.5, '#b82525');
+        cGradR.addColorStop(1, '#5a0e0e');
+        s.fillStyle = cGradR;
+        s.fillRect(wx + ww - 16, wy, 36, curH);
+
+        // Golden tiebacks
+        if (e > 0.6) {
+          s.fillStyle = '#ffd166';
+          s.fillRect(wx - 20, wy + 132, 34, 8);
+          s.fillRect(wx + ww - 14, wy + 132, 34, 8);
+        }
+
+        // Golden curtain rod + finials
+        s.fillStyle = '#ffd25a';
+        s.fillRect(wx - 34, wy - 6, ww + 68, 7);
+        s.beginPath();
+        s.arc(wx - 36, wy - 2.5, 6, 0, Math.PI * 2);
+        s.arc(wx + ww + 36, wy - 2.5, 6, 0, Math.PI * 2);
+        s.fill();
+
+        // Wooden sill
+        if (e > 0.92) {
+          s.fillStyle = '#c89242';
+          s.fillRect(wx - 28, wy + wh + 2, ww + 56, 11);
+        }
+        s.restore();
+      }
+
+      function drawFloorAndRug(t) {
+        const fp = prog(t, 3.3, 4.7);
+        if (fp > 0) {
+          s.save();
+          const e = ease(fp);
+          const flGrad = s.createLinearGradient(0, 628, 0, LH);
+          flGrad.addColorStop(0, '#3a1b10');
+          flGrad.addColorStop(0.35, '#2b130a');
+          flGrad.addColorStop(1, '#140804');
+          s.fillStyle = flGrad;
+          s.fillRect(0, 628, BW * e, LH - 628);
+
+          // Subtle floorboards
+          s.fillStyle = 'rgba(255,190,120,0.06)';
+          for (let y = 636; y < LH; y += 22) {
+            s.fillRect(0, y, BW * e, 2);
+          }
+          // Baseboard trim
+          s.fillStyle = '#5c2d18';
+          s.fillRect(0, 620, BW * e, 10);
+          s.restore();
+        }
+
+        // Oval crimson & gold woven rug in front of the fireplace
+        const rp = prog(t, 4.5, 5.4);
+        if (rp > 0) {
+          const e = ease(rp);
+          s.save();
+          s.translate(430, 694);
+          s.scale(e, e);
+          s.fillStyle = '#d4a348';
+          s.beginPath();
+          s.ellipse(0, 0, 178, 42, 0, 0, Math.PI * 2);
+          s.fill();
+          s.fillStyle = '#7e141a';
+          s.beginPath();
+          s.ellipse(0, 0, 166, 35, 0, 0, Math.PI * 2);
+          s.fill();
+          s.strokeStyle = 'rgba(255,212,92,0.55)';
+          s.lineWidth = 4;
+          s.beginPath();
+          s.ellipse(0, 0, 134, 24, 0, 0, Math.PI * 2);
+          s.stroke();
+          s.restore();
+        }
+      }
+
+      function drawFireplace(t) {
+        const p = prog(t, 5.2, 6.4);
+        if (!p) return;
+        const e = ease(p);
+        const cx = 430, bottom = 626;
+        const fw = 278, fh = 272 * e;
+
+        s.save();
+        // Brick chimney breast above fireplace
+        s.fillStyle = '#3d1510';
+        s.fillRect(cx - 108, 128, 216, Math.max(0, 224 * e));
+
+        // Main outer brick pillars
+        s.fillStyle = '#8b261d';
+        s.fillRect(cx - fw / 2, bottom - fh, fw, fh);
+
+        // Brick mortar lines for authentic dot-matrix texture
+        s.fillStyle = 'rgba(255,205,140,0.16)';
+        for (let y = bottom - fh + 8; y < bottom; y += 22) {
+          s.fillRect(cx - fw / 2, y, fw, 3);
+          const off = (Math.floor(y / 22) % 2) * 18;
+          for (let x = cx - fw / 2 + off; x < cx + fw / 2; x += 36) {
+            s.fillRect(x, y, 3, 22);
+          }
+        }
+
+        // Cream stone framing pillars
+        s.fillStyle = '#e0cfa8';
+        s.fillRect(cx - fw / 2 - 12, bottom - fh, 26, fh);
+        s.fillRect(cx + fw / 2 - 14, bottom - fh, 26, fh);
+
+        // Dark hearth opening
+        const openH = Math.min(182, fh - 40);
+        if (openH > 8) {
+          s.fillStyle = '#0f0503';
+          s.beginPath();
+          s.roundRect(cx - 86, bottom - openH - 12, 172, openH + 12, [44, 44, 0, 0]);
+          s.fill();
+        }
+
+        // Hearth stone base
+        s.fillStyle = '#cbb082';
+        s.fillRect(cx - fw / 2 - 22, bottom - 18, fw + 44, 22);
+
+        // Mantelpiece shelf
+        if (e > 0.72) {
+          s.fillStyle = '#d4a359';
+          s.fillRect(cx - fw / 2 - 26, bottom - 278, fw + 52, 20);
+          s.fillStyle = '#75411c';
+          s.fillRect(cx - fw / 2 - 18, bottom - 258, fw + 36, 12);
+        }
+
+        // Crackling Animated Fire!
+        const fireP = prog(t, 5.85, 6.6);
+        if (fireP > 0) {
+          // Logs
+          s.fillStyle = '#4a2410';
+          s.save();
+          s.translate(cx, bottom - 26);
+          s.rotate(-0.18);
+          s.fillRect(-52, -8, 104, 16);
+          s.restore();
+          s.save();
+          s.translate(cx, bottom - 26);
+          s.rotate(0.18);
+          s.fillRect(-52, -8, 104, 16);
+          s.restore();
+
+          // Warm orange/gold/white layered dancing flames
+          const flick = Math.sin(t * 11.2) * 0.14 + Math.cos(t * 6.7) * 0.1;
+          const drawFlame = (dx, h, w, col) => {
+            const sway = Math.sin(t * 7.5 + dx * 0.1) * 8;
+            s.fillStyle = col;
+            s.beginPath();
+            s.moveTo(cx + dx - w, bottom - 26);
+            s.quadraticCurveTo(cx + dx - w * 0.6, bottom - 26 - h * 0.6, cx + dx + sway, bottom - 26 - h);
+            s.quadraticCurveTo(cx + dx + w * 0.6, bottom - 26 - h * 0.6, cx + dx + w, bottom - 26);
+            s.closePath();
+            s.fill();
+          };
+          drawFlame(-26, (92 + flick * 35) * fireP, 32, '#ff5514');
+          drawFlame(24, (86 - flick * 30) * fireP, 30, '#ff6218');
+          drawFlame(0, (124 + flick * 42) * fireP, 44, '#ff7b1a');
+          drawFlame(-8, (96 + flick * 28) * fireP, 26, '#ffb82e');
+          drawFlame(10, (82 - flick * 22) * fireP, 22, '#ffc938');
+          drawFlame(0, (66 + flick * 20) * fireP, 20, '#fff29e');
+
+          emitGlow(cx, bottom - 70, 120 * fireP, `rgba(255,150,45,${0.32 * fireP})`);
+
+          // Rising embers
+          s.fillStyle = '#ffe066';
+          EMBERS.forEach(em => {
+            const u = (em.ph + t * em.sp) % 1;
+            const ex = cx + em.x + Math.sin(t * 4 + em.ph * 12) * em.sw;
+            const ey = bottom - 50 - u * 128;
+            s.globalAlpha = (1 - u) * fireP;
+            s.fillRect(ex, ey, 3.5, 3.5);
+          });
+          s.globalAlpha = 1;
+        }
+        s.restore();
+      }
+
+      function drawStockings(t) {
+        const p = prog(t, 6.6, 7.35);
+        if (!p) return;
+        const xs = [346, 402, 458, 514];
+        const styles = [
+          { body: '#d82828', stripe: '#ffffff' },
+          { body: '#1f8a4c', stripe: '#ffd166' },
+          { body: '#e9ecef', stripe: '#d82828' },
+          { body: '#1c7ed6', stripe: '#ffffff' }
+        ];
+        xs.forEach((x, idx) => {
+          const sp = ease(prog(t, 6.6 + idx * 0.14, 7.05 + idx * 0.14));
+          if (!sp) return;
+          const sway = Math.sin(t * 1.9 + idx * 1.3) * 0.04;
+          s.save();
+          s.translate(x, 368);
+          s.rotate(sway);
+          s.scale(sp, sp);
+
+          const st = styles[idx];
+          // Sock leg & toe
+          s.fillStyle = st.body;
+          s.fillRect(-14, 14, 28, 52);
+          s.beginPath();
+          s.roundRect(-14, 54, 42, 24, 12);
+          s.fill();
+          // Stripes
+          s.fillStyle = st.stripe;
+          s.fillRect(-14, 28, 28, 9);
+          s.fillRect(-14, 46, 28, 9);
+          // Fluffy white cuff
+          s.fillStyle = '#fff5f0';
+          s.beginPath();
+          s.roundRect(-17, 2, 34, 15, 6);
+          s.fill();
+          s.restore();
+        });
+      }
+
+      function drawWreathAndCandles(t) {
+        // Hanging Christmas Wreath above mantel
+        const wp = prog(t, 7.2, 8.0);
+        if (wp > 0) {
+          const e = ease(wp);
+          s.save();
+          s.translate(430, 246);
+          s.scale(e, e);
+
+          // Lush evergreen ring
+          s.strokeStyle = '#1b8a44';
+          s.lineWidth = 34;
+          s.beginPath();
+          s.arc(0, 0, 54, 0, Math.PI * 2);
+          s.stroke();
+
+          s.strokeStyle = '#2ec45c';
+          s.lineWidth = 14;
+          s.beginPath();
+          s.arc(0, 0, 54, 0, Math.PI * 2);
+          s.stroke();
+
+          // Red berries & twinkling fairy dots on wreath
+          for (let i = 0; i < 16; i++) {
+            const a = (i / 16) * Math.PI * 2;
+            const rx = Math.cos(a) * 54;
+            const ry = Math.sin(a) * 54;
+            if (i % 2 === 0) {
+              s.fillStyle = '#ff3838';
+              s.beginPath();
+              s.arc(rx, ry, 5.5, 0, Math.PI * 2);
+              s.fill();
+            } else {
+              const tw = 0.5 + 0.5 * Math.sin(t * 4 + i * 1.1);
+              s.fillStyle = tw > 0.45 ? '#ffe875' : '#b89428';
+              s.beginPath();
+              s.arc(rx, ry, 4.2, 0, Math.PI * 2);
+              s.fill();
+            }
+          }
+
+          // Big red velvet bow at bottom of wreath
+          s.fillStyle = '#e02828';
+          s.beginPath();
+          s.ellipse(-22, 54, 22, 13, -0.35, 0, Math.PI * 2);
+          s.ellipse(22, 54, 22, 13, 0.35, 0, Math.PI * 2);
+          s.fill();
+          s.fillRect(-14, 58, 12, 34);
+          s.fillRect(2, 58, 12, 34);
+          s.fillStyle = '#ff4f4f';
+          s.beginPath();
+          s.arc(0, 54, 11, 0, Math.PI * 2);
+          s.fill();
+          s.restore();
+        }
+
+        // Two tall glowing candles on mantel shelf
+        const cp = prog(t, 7.6, 8.2);
+        if (cp > 0) {
+          [308, 552].forEach((cx, idx) => {
+            s.save();
+            // Brass holder
+            s.fillStyle = '#e8b948';
+            s.fillRect(cx - 12, 340, 24, 9);
+            // Wax body
+            const ch = 48 * ease(cp);
+            s.fillStyle = '#fff5e0';
+            s.fillRect(cx - 7, 340 - ch, 14, ch);
+            // Lit flame
+            if (cp > 0.7) {
+              const fl = Math.sin(t * 10 + idx * 2.5) * 3;
+              emitGlow(cx, 340 - ch - 14, 42, 'rgba(255,210,95,0.45)');
+              s.fillStyle = '#ffae24';
+              s.beginPath();
+              s.ellipse(cx + fl * 0.4, 340 - ch - 13, 6, 13, 0, 0, Math.PI * 2);
+              s.fill();
+              s.fillStyle = '#fffde0';
+              s.beginPath();
+              s.ellipse(cx + fl * 0.2, 340 - ch - 10, 3, 7, 0, 0, Math.PI * 2);
+              s.fill();
+            }
+            s.restore();
+          });
+        }
+      }
+
+      function drawTree(t) {
+        const p = prog(t, 8.2, 9.5);
+        if (!p) return;
+        const e = ease(p);
+        const cx = TREE.cx;
+
+        s.save();
+        // Trunk
+        s.fillStyle = '#5c2e16';
+        s.fillRect(cx - 16, TREE.baseY - 22, 32, 34);
+
+        // Tiered scalloped pine boughs drawn bottom-up as orb climbs
+        for (let i = 0; i < TREE.tiers; i++) {
+          const u = i / (TREE.tiers - 1); // 0 bottom, 1 top
+          const tp = prog(t, 8.2 + u * 0.9, 8.7 + u * 0.9);
+          if (!tp) continue;
+          const te = ease(tp);
+          const yBot = TREE.baseY - 12 - u * (TREE.baseY - TREE.topY - 78);
+          const yTop = yBot - (92 - u * 26) * te;
+          const hw = (TREE.maxW * 0.56) * (1 - u * 0.72) * te;
+
+          const grad = s.createLinearGradient(cx - hw, yBot, cx + hw, yBot);
+          grad.addColorStop(0, '#0c4f28');
+          grad.addColorStop(0.5, '#1fa652');
+          grad.addColorStop(1, '#0b4622');
+          s.fillStyle = grad;
+
+          s.beginPath();
+          s.moveTo(cx, yTop);
+          s.lineTo(cx + hw, yBot);
+          // Fluffy scalloped bottom edge
+          for (let k = 3; k >= -3; k--) {
+            const bx = cx + (k / 3) * hw;
+            const by = yBot + (k % 2 === 0 ? 10 : -2);
+            s.lineTo(bx, by);
+          }
+          s.lineTo(cx - hw, yBot);
+          s.closePath();
+          s.fill();
+
+          // Garland ribbons sweeping across tiers
+          if (i > 0 && tp > 0.7) {
+            s.strokeStyle = i % 2 === 0 ? '#ffd166' : '#e03131';
+            s.lineWidth = 5;
+            s.beginPath();
+            s.moveTo(cx - hw * 0.72, yBot - 16);
+            s.quadraticCurveTo(cx, yBot + 6, cx + hw * 0.72, yBot - 16);
+            s.stroke();
+          }
+        }
+
+        // Shiny Ornaments
+        ORN.forEach(o => {
+          const a = prog(t, o.appear, o.appear + 0.35);
+          if (!a) return;
+          s.save();
+          s.globalAlpha = ease(a);
+          s.fillStyle = '#d8aa48';
+          s.fillRect(o.x - 2, o.y - o.r - 3, 4, 4);
+          s.fillStyle = o.c;
+          s.beginPath();
+          s.arc(o.x, o.y, o.r, 0, Math.PI * 2);
+          s.fill();
+          s.fillStyle = o.h;
+          s.beginPath();
+          s.arc(o.x - o.r * 0.32, o.y - o.r * 0.32, o.r * 0.35, 0, Math.PI * 2);
+          s.fill();
+          s.restore();
+        });
+
+        // Twinkling LED Fairy Lights on the tree
+        LGT.forEach(l => {
+          const a = prog(t, l.appear, l.appear + 0.3);
+          if (!a) return;
+          const tw = 0.55 + 0.45 * Math.sin(t * 3.8 + l.ph);
+          s.save();
+          s.globalAlpha = a * tw;
+          emitGlow(l.x, l.y, 18, l.c);
+          s.fillStyle = '#ffffff';
+          s.beginPath();
+          s.arc(l.x, l.y, 3.2, 0, Math.PI * 2);
+          s.fill();
+          s.restore();
+        });
+
+        if (e > 0.85) {
+          emitGlow(cx, 440, 175, 'rgba(70,230,120,0.08)');
+        }
+        s.restore();
+      }
+
+      function drawGifts(t) {
+        const p = prog(t, 9.2, 10.0);
+        if (!p) return;
+        GIFT_DEFS.forEach(([x, y, w, h, c, r], idx) => {
+          const gp = ease(prog(t, 9.2 + idx * 0.08, 9.65 + idx * 0.08));
+          if (!gp) return;
+          s.save();
+          s.globalAlpha = gp;
+          const gy = y + (1 - gp) * 18;
+          s.fillStyle = c;
+          s.fillRect(x, gy, w, h);
+          // Cross ribbons
+          s.fillStyle = r;
+          s.fillRect(x + w * 0.42, gy, w * 0.16, h);
+          s.fillRect(x, gy + h * 0.38, w, h * 0.18);
+          // Top bow loops
+          s.strokeStyle = r;
+          s.lineWidth = 4;
+          s.beginPath();
+          s.arc(x + w / 2 - 7, gy - 4, 6.5, 0, Math.PI * 2);
+          s.arc(x + w / 2 + 7, gy - 4, 6.5, 0, Math.PI * 2);
+          s.stroke();
+          s.restore();
+        });
+      }
+
+      function drawStarTopper(t) {
+        const sa = prog(t, 10.0, 10.7);
+        if (!sa) return;
+        const e = ease(sa);
+        const x = TREE.cx, y = TREE.topY;
+        const pul = 1 + 0.14 * Math.sin(t * 4.2);
+        const R = 28 * e * pul;
+
+        s.save();
+        emitGlow(x, y, 110 * pul, 'rgba(255,212,92,0.68)');
+        // Radiating golden sparkle burst rays
+        if (e > 0.45) {
+          s.strokeStyle = 'rgba(255,235,155,0.65)';
+          s.lineWidth = 2.5;
+          for (let j = 0; j < 8; j++) {
+            const a = t * 0.65 + (j * Math.PI) / 4;
+            const len = R * (j % 2 === 0 ? 2.4 : 1.5);
+            s.beginPath();
+            s.moveTo(x, y);
+            s.lineTo(x + Math.cos(a) * len, y + Math.sin(a) * len);
+            s.stroke();
+          }
+        }
+        // 5-point golden star
+        s.translate(x, y);
+        s.rotate((1 - e) * Math.PI * 2);
+        s.beginPath();
+        for (let i = 0; i < 10; i++) {
+          const r = i % 2 === 0 ? R : R * 0.44;
+          const a = -Math.PI / 2 + (i * Math.PI) / 5;
+          if (i === 0) s.moveTo(Math.cos(a) * r, Math.sin(a) * r);
+          else s.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+        }
+        s.closePath();
+        s.fillStyle = '#ffd24a';
+        s.fill();
+        s.strokeStyle = '#fff5c2';
+        s.lineWidth = 2.5;
+        s.stroke();
+        s.restore();
+      }
+
+      function drawBannerText(t) {
+        const bp = prog(t, 10.65, 12.65);
+        if (!bp) return;
+        s.save();
+        const text = bannerText || 'Merry Christmas';
+        const fontSize = text.length > 18 ? 62 : 78;
+        s.font = `700 ${fontSize}px 'Great Vibes', 'Brush Script MT', cursive`;
+        s.textAlign = 'center';
+        s.textBaseline = 'middle';
+
+        // Clip left-to-right following the glowing orb writing!
+        const metrics = s.measureText(text);
+        const halfW = metrics.width * 0.54 + 30;
+        s.beginPath();
+        s.rect(430 - halfW, 18, halfW * 2 * ease(bp), 128);
+        s.clip();
+
+        s.shadowColor = '#ffb703';
+        s.shadowBlur = 18;
+        const grad = s.createLinearGradient(430 - halfW, 40, 430 + halfW, 110);
+        grad.addColorStop(0, '#ffe88a');
+        grad.addColorStop(0.5, '#ffd147');
+        grad.addColorStop(1, '#fff2b8');
+        s.fillStyle = grad;
+        s.fillText(text, 430, 74);
+
+        if (subText) {
+          s.shadowBlur = 10;
+          s.font = `600 22px 'Be Vietnam Pro', sans-serif`;
+          s.fillStyle = '#ffe5b4';
+          s.fillText(subText, 430, 118);
+        }
+        s.restore();
+      }
+
+      // ===== BIẾN ĐỔI CẢNH GỐC -> LƯỚI CHẤM LED PHÁT SÁNG =====
+      function renderDotsToScreen(t) {
+        ctx.fillStyle = '#000000';
+        ctx.fillRect(0, 0, W, H);
+
+        // Downsample source scene cleanly into GW x GH cells
+        if (smp.width !== GW || smp.height !== GH) {
+          smp.width = GW;
+          smp.height = GH;
+        }
+        smpx.drawImage(sc, 0, 0, BW, LH, 0, 0, GW, GH);
+        const img = smpx.getImageData(0, 0, GW, GH).data;
+
+        // Fit BW x LH cleanly inside viewport keeping aspect ratio
+        const scale = Math.min(W / BW, H / LH) * 0.96;
+        const drawW = BW * scale;
+        const drawH = LH * scale;
+        const ox = (W - drawW) * 0.5;
+        const oy = (H - drawH) * 0.48;
+        const step = drawW / GW;
+        const baseR = step * 0.37;
+
+        for (let gy = 0; gy < GH; gy++) {
+          const cy = oy + (gy + 0.5) * step;
+          for (let gx = 0; gx < GW; gx++) {
+            const idx = (gy * GW + gx) * 4;
+            const r = img[idx];
+            const g = img[idx + 1];
+            const b = img[idx + 2];
+            const lum = (r * 0.299 + g * 0.587 + b * 0.114) / 255;
+
+            const cx = ox + (gx + 0.5) * step;
+            // Subtle LED dot-matrix bezel for dark cells so the whole grid shimmers softly
+            if (lum < 0.03) {
+              ctx.fillStyle = 'rgb(20,5,5)';
+              ctx.beginPath();
+              ctx.arc(cx, cy, baseR * 0.55, 0, Math.PI * 2);
+              ctx.fill();
+              continue;
+            }
+
+            const boost = Math.min(1.45, 0.85 + lum * 0.72);
+            const rr = Math.min(255, Math.floor(r * boost));
+            const gg = Math.min(255, Math.floor(g * boost));
+            const bb = Math.min(255, Math.floor(b * boost));
+            const dotR = baseR * (0.68 + lum * 0.42);
+
+            ctx.fillStyle = `rgb(${rr},${gg},${bb})`;
+            ctx.beginPath();
+            ctx.arc(cx, cy, dotR, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Specular bright core on luminous LED dots (lights, fire, star, text!)
+            if (lum > 0.62) {
+              ctx.fillStyle = `rgba(255,252,235,${(lum - 0.55) * 0.72})`;
+              ctx.beginPath();
+              ctx.arc(cx, cy, dotR * 0.48, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+        }
+      }
+
+      // ===== ÂM THANH: TIẾNG LỬA BẬP BÙNG + CHUÔNG GIÁNG SINH (Web Audio) =====
+      let audioCtx = null, audioOn = false, fireGain = null, chimeTimer = null;
+      const MELODY = [659.25, 659.25, 659.25, 0, 659.25, 659.25, 659.25, 0, 659.25, 783.99, 523.25, 587.33, 659.25];
+      let mIdx = 0;
+
+      function toggleAudio() {
+        if (!audioOn) {
+          audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+          // Warm crackling fireplace brown noise
+          const buf = audioCtx.createBuffer(1, audioCtx.sampleRate * 2, audioCtx.sampleRate);
+          const data = buf.getChannelData(0);
+          let last = 0;
+          for (let i = 0; i < data.length; i++) {
+            const w = Math.random() * 2 - 1;
+            data[i] = (last + 0.02 * w) / 1.02;
+            last = data[i];
+            if (Math.random() > 0.9993) data[i] += (Math.random() - 0.5) * 0.45;
+          }
+          const src = audioCtx.createBufferSource();
+          src.buffer = buf;
+          src.loop = true;
+          const lp = audioCtx.createBiquadFilter();
+          lp.type = 'lowpass';
+          lp.frequency.value = 520;
+          fireGain = audioCtx.createGain();
+          fireGain.gain.value = 0.22;
+          src.connect(lp);
+          lp.connect(fireGain);
+          fireGain.connect(audioCtx.destination);
+          src.start();
+          audioOn = true;
+          scheduleChime();
+          document.getElementById('btn-audio').classList.add('active');
+          showToast('🔥 Đã bật tiếng lửa bập bùng & chuông Giáng Sinh!');
+        } else {
+          if (fireGain) fireGain.gain.value = 0;
+          clearTimeout(chimeTimer);
+          audioOn = false;
+          document.getElementById('btn-audio').classList.remove('active');
+          showToast('🔇 Đã tắt âm thanh');
+        }
+      }
+
+      function scheduleChime() {
+        if (!audioOn || !audioCtx) return;
+        const f = MELODY[mIdx % MELODY.length];
+        mIdx++;
+        if (f > 0) {
+          const now = audioCtx.currentTime;
+          const o = audioCtx.createOscillator();
+          const g = audioCtx.createGain();
+          o.type = 'sine';
+          o.frequency.value = f;
+          g.gain.setValueAtTime(0.001, now);
+          g.gain.linearRampToValueAtTime(0.055, now + 0.02);
+          g.gain.exponentialRampToValueAtTime(0.001, now + 0.75);
+          o.connect(g);
+          g.connect(audioCtx.destination);
+          o.start(now);
+          o.stop(now + 0.8);
+        }
+        chimeTimer = setTimeout(scheduleChime, 420);
+      }
+
+      // ===== VÒNG LẶP CHÍNH & SỰ KIỆN =====
+      let startTime = performance.now();
+      function replay() {
+        startTime = performance.now();
+      }
+
+      function resize() {
+        DPR = Math.min(window.devicePixelRatio || 1, 2);
+        W = window.innerWidth;
+        H = window.innerHeight;
+        cv.width = Math.floor(W * DPR);
+        cv.height = Math.floor(H * DPR);
+        ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+      }
+      window.addEventListener('resize', resize);
+      resize();
+
+      function tick(now) {
+        const rawT = (now - startTime) / 1000;
+        const t = speedMul === 0 ? 15 + rawT : rawT * speedMul;
+        drawSourceScene(t);
+        renderDotsToScreen(t);
+        requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+
+      // Click canvas to replay
+      cv.addEventListener('click', () => {
+        replay();
+        showToast('✨ Đang dựng lại cảnh lò sưởi Noel...');
+      });
+
+      // UI controls
+      document.getElementById('btn-replay').addEventListener('click', replay);
+      document.getElementById('btn-text').addEventListener('click', () => {
+        document.getElementById('edit-modal').classList.remove('hidden');
+      });
+      document.getElementById('btn-close-modal').addEventListener('click', () => {
+        document.getElementById('edit-modal').classList.add('hidden');
+      });
+      document.getElementById('btn-apply').addEventListener('click', () => {
+        bannerText = document.getElementById('inp-title').value.trim() || 'Merry Christmas';
+        subText = document.getElementById('inp-sub').value.trim();
+        speedMul = parseFloat(document.getElementById('sel-speed').value);
+        document.getElementById('edit-modal').classList.add('hidden');
+        replay();
+        // Sync to URL without reload so user can copy & share!
+        const u = new URL(window.location.href);
+        u.searchParams.set('msg', bannerText);
+        if (subText) u.searchParams.set('to', subText); else u.searchParams.delete('to');
+        u.searchParams.set('speed', speedMul);
+        u.searchParams.set('density', densityIdx);
+        window.history.replaceState({}, '', u);
+      });
+
+      document.getElementById('btn-density').addEventListener('click', () => {
+        densityIdx = (densityIdx + 1) % DENSITIES.length;
+        GW = DENSITIES[densityIdx].gw;
+        CELL = BW / GW;
+        GH = Math.ceil(LH / CELL);
+        document.getElementById('btn-density').textContent = '◉ Chấm: ' + DENSITIES[densityIdx].label;
+      });
+
+      document.getElementById('btn-audio').addEventListener('click', toggleAudio);
+
+      document.getElementById('btn-share').addEventListener('click', async () => {
+        const u = new URL(window.location.href);
+        u.searchParams.set('msg', bannerText);
+        if (subText) u.searchParams.set('to', subText); else u.searchParams.delete('to');
+        u.searchParams.set('speed', speedMul);
+        u.searchParams.set('density', densityIdx);
+        try {
+          await navigator.clipboard.writeText(u.toString());
+          showToast('📋 Đã sao chép link chia sẻ kèm lời chúc!');
+        } catch (_) {
+          prompt('Sao chép link chia sẻ:', u.toString());
+        }
+      });
+
+      document.getElementById('btn-photo').addEventListener('click', () => {
+        const a = document.createElement('a');
+        a.download = `noel-fireplace-led-${Date.now()}.png`;
+        a.href = cv.toDataURL('image/png');
+        a.click();
+        showToast('📸 Đã lưu ảnh chụp!');
+      });
+
+      document.getElementById('btn-clean').addEventListener('click', () => {
+        document.body.classList.add('clean-mode');
+      });
+      document.getElementById('btn-restore').addEventListener('click', () => {
+        document.body.classList.remove('clean-mode');
+      });
+
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.remove('hidden');
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => el.classList.add('hidden'), 2600);
+      }
+
+      // Check Java backend badge
+      fetch('./api/health').then(r => {
+        if (!r.ok) throw new Error('no-api');
+        return r.json();
+      }).then(d => {
+        document.getElementById('server-badge').textContent = `☕ Java ${d.java || ''} • LED Fireplace`;
+      }).catch(() => {
+        document.getElementById('server-badge').textContent = '✨ LED Fireplace • Noël 2026';
+      });
+    })();
+  </script>
+</body>
+</html>
